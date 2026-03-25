@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tienda TechZone PRO</title>
+  <style>
+    body { font-family: Arial; margin: 0; display: flex; }
+    main { flex: 3; }
+    aside { flex: 1; background: #f4f4f4; padding: 15px; border-left: 2px solid #ccc; height: 100vh; overflow-y: auto; }
+    header { background: #222; color: white; padding: 15px; text-align: center; }
+    nav { background: #444; padding: 10px; text-align: center; }
+    nav a { color: white; margin: 10px; text-decoration: none; }
+    .container { padding: 20px; }
+    .productos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .producto { border: 1px solid #ccc; padding: 10px; border-radius: 10px; }
+    button { background: green; color: white; border: none; padding: 8px; cursor: pointer; margin: 2px; }
+    .item-carrito { border-bottom: 1px solid #ccc; padding: 5px 0; }
+    .mensaje { background: #d4edda; padding: 10px; margin-top: 10px; border-radius: 5px; display: none; }
+    input { width: 100%; padding: 5px; margin: 5px 0; }
+  </style>
+</head>
+<body>
+
+<main>
+<header>
+  <h1>TechZone PRO</h1>
+</header>
+
+<div class="container">
+  <h2>Productos</h2>
+  <div class="productos">
+
+    <div class="producto">
+      <h3>Audífonos Gamer</h3>
+      <p>$500</p>
+      <button onclick="agregarCarrito('Audífonos Gamer',500)">Agregar</button>
+    </div>
+
+    <div class="producto">
+      <h3>Teclado Mecánico</h3>
+      <p>$1200</p>
+      <button onclick="agregarCarrito('Teclado Mecánico',1200)">Agregar</button>
+    </div>
+
+    <div class="producto">
+      <h3>Mouse RGB</h3>
+      <p>$400</p>
+      <button onclick="agregarCarrito('Mouse RGB',400)">Agregar</button>
+    </div>
+
+    <div class="producto">
+      <h3>Monitor</h3>
+      <p>$3000</p>
+      <button onclick="agregarCarrito('Monitor',3000)">Agregar</button>
+    </div>
+
+  </div>
+</div>
+</main>
+
+<aside>
+  <h2>🛒 Carrito</h2>
+  <div id="carrito"></div>
+  <h3>Total: $<span id="total">0</span></h3>
+
+  <h3>Datos</h3>
+  <input type="text" id="nombre" placeholder="Nombre">
+  <input type="text" id="direccion" placeholder="Dirección">
+
+  <button onclick="pagar()">Pagar</button>
+
+  <div id="mensaje" class="mensaje">¡Gracias por su compra!</div>
+
+  <h3>Historial</h3>
+  <div id="historial"></div>
+</aside>
+
+<script>
+let carrito = [];
+let historial = [];
+
+function agregarCarrito(nombre, precio){
+  let existe = carrito.find(p => p.nombre === nombre);
+  if(existe){
+    existe.cantidad++;
+  } else {
+    carrito.push({nombre, precio, cantidad:1});
+  }
+  mostrarCarrito();
+}
+
+function mostrarCarrito(){
+  let cont = document.getElementById('carrito');
+  cont.innerHTML = '';
+  let total = 0;
+
+  carrito.forEach((p,i)=>{
+    total += p.precio * p.cantidad;
+    cont.innerHTML += `
+      <div class="item-carrito">
+        ${p.nombre} x${p.cantidad} - $${p.precio * p.cantidad}
+        <br>
+        <button onclick="sumar(${i})">+</button>
+        <button onclick="restar(${i})">-</button>
+        <button onclick="eliminar(${i})">❌</button>
+      </div>`;
+  });
+
+  document.getElementById('total').innerText = total;
+}
+
+function sumar(i){ carrito[i].cantidad++; mostrarCarrito(); }
+function restar(i){
+  carrito[i].cantidad--;
+  if(carrito[i].cantidad<=0) carrito.splice(i,1);
+  mostrarCarrito();
+}
+function eliminar(i){ carrito.splice(i,1); mostrarCarrito(); }
+
+function pagar(){
+  let nombre = document.getElementById('nombre').value;
+  let direccion = document.getElementById('direccion').value;
+
+  if(!nombre || !direccion){
+    alert('Completa tus datos');
+    return;
+  }
+
+  if(carrito.length === 0){
+    alert('Carrito vacío');
+    return;
+  }
+
+  historial.push({cliente:nombre, items:[...carrito]});
+
+  document.getElementById('mensaje').style.display = 'block';
+
+  mostrarHistorial();
+  carrito = [];
+  mostrarCarrito();
+}
+
+function mostrarHistorial(){
+  let cont = document.getElementById('historial');
+  cont.innerHTML='';
+
+  historial.forEach((compra,i)=>{
+    cont.innerHTML += `<b>Compra ${i+1} (${compra.cliente})</b>`;
+    compra.items.forEach(p=>{
+      cont.innerHTML += `<div>${p.nombre} x${p.cantidad}</div>`;
+    });
+  });
+}
+</script>
+
+</body>
+</html>
+
